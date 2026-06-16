@@ -1,16 +1,22 @@
-# DashVitals Core
+# DashVitals
 
-A lightweight, real-time system telemetry monitor built from scratch. This project features a low-level Python daemon that extracts live hardware metrics and pipes them continuously to a Node.js server using WebSockets, rendering them on a streamlined, native frontend dashboard.
+I made this project to see how much power my computer is using right now. It tracks my CPU and RAM numbers and updates them on a webpage very quickly.
 
-## 🚀 Architecture Overview
+## How it works
 
-- **The Daemon (`Python`):** Interfaces with the OS kernel using `psutil` to extract live CPU load and RAM usage metrics every 500ms.
-- **The Core Server (`Node.js + Socket.IO`):** Acts as the central data broker, handling continuous network sockets and instantly broadcasting telemetry payloads.
-- **The Dashboard (`HTML/JS`):** A clean utility interface that leverages the browser's native progress rendering engines to display real-time system tracking fluidly.
+There are three main parts that talk to each other to make this project work:
 
-## 🛠️ Local Installation & Setup
+1. The Python part: This file sits inside the computer and checks the memory and processor usage every half a second.
+2. The Server part: This is a Node.js program. It acts like a bridge. It takes the numbers from the Python file and passes them along immediately.
+3. The Webpage part: This is a basic HTML file. It uses the standard loading bars built into the web browser to show the numbers moving up and down.
 
-### 1. Clone the Repository
+## How to run it on your computer
+
+First, download all the files into a folder.
+
+### 1. Start the server
+Open your terminal, go inside the server folder, and run these commands to install the parts and start the bridge:
 ```bash
-git clone <your-github-repo-url-here>
-cd dashvitals
+cd server
+npm install
+node index.js

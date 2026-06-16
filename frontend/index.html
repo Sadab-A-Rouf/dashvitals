@@ -37,7 +37,6 @@
             font-size: 14px;
             margin-bottom: 5px;
         }
-        /* Using the browser's raw, unstyled default progress bars */
         progress {
             width: 100%;
             height: 20px;
@@ -46,6 +45,20 @@
             font-size: 12px;
             color: #555;
             margin-top: 2px;
+        }
+        .demo-btn {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .demo-btn:hover {
+            background-color: #0056b3;
         }
     </style>
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
@@ -64,8 +77,10 @@
         <div class="metric-group">
             <label>RAM Usage: <span id="ram-numerical">0%</span></label>
             <progress id="ram-native-bar" value="0" max="100"></progress>
-            <div class="text-details" id="ram-text-details">0.00 GB free / 0.00 GB total</div>
+            <div class="text-details" id="ram-text-details">Free memory: 0.00 GB | Total capacity: 0.00 GB</div>
         </div>
+
+        <button class="demo-btn" id="demo-toggle">Click to Simulate Live Data (Demo Mode)</button>
     </div>
 
     <script>
@@ -77,29 +92,71 @@
         const ramNumerical = document.getElementById('ram-numerical');
         const ramNativeBar = document.getElementById('ram-native-bar');
         const ramTextDetails = document.getElementById('ram-text-details');
+        const demoToggle = document.getElementById('demo-toggle');
 
+        let demoInterval = null;
+
+        // Function to update the UI elements
+        function updateUI(cpuVal, ramPct, ramTotal, ramUsed) {
+            cpuNumerical.innerText = cpuVal.toFixed(1) + '%';
+            cpuNativeBar.value = cpuVal;
+
+            ramNumerical.innerText = ramPct.toFixed(1) + '%';
+            ramNativeBar.value = ramPct;
+
+            const freeRam = (ramTotal - ramUsed).toFixed(2);
+            ramTextDetails.innerText = `Free memory: ${freeRam} GB | Total capacity: ${ramTotal.toFixed(2)} GB`;
+        }
+
+        // Real data from backend
         socket.on('ui_update', (data) => {
-            // Update CPU numerical display and native slider bar
-            cpuNumerical.innerText = data.cpu.toFixed(1) + '%';
-            cpuNativeBar.value = data.cpu;
-
-            // Update RAM numerical display and native slider bar
-            ramNumerical.innerText = data.ram.pct + '%';
-            ramNativeBar.value = data.ram.pct;
-
-            // Simple text math
-            const freeRam = (data.ram.total - data.ram.used).toFixed(2);
-            ramTextDetails.innerText = `Free memory: ${freeRam} GB | Total capacity: ${data.ram.total.toFixed(2)} GB`;
+            if (demoInterval) clearInterval(demoInterval); // Stop demo if real server connects
+            updateUI(data.cpu, data.ram.pct, data.ram.total, data.ram.used);
         });
 
         socket.on('connect', () => {
             statusState.innerText = 'ONLINE';
             statusState.style.color = 'green';
+            demoToggle.style.display = 'none'; // Hide demo button if actually connected
         });
 
         socket.on('disconnect', () => {
             statusState.innerText = 'OFFLINE';
             statusState.style.color = 'red';
+        });
+
+        // Demo Simulator Code for Macondo Reviewers
+        demoToggle.addEventListener('click', () => {
+            if (demoInterval) {
+                clearInterval(demoInterval);
+                demoInterval = null;
+                statusState.innerText = 'OFFLINE';
+                statusState.style.color = 'red';
+                demoToggle.innerText = 'Click to Simulate Live Data (Demo Mode)';
+                updateUI(0, 0, 0, 0);
+            } else {
+                statusState.innerText = 'SIMULATING';
+                statusState.style.color = 'blue';
+                demoToggle.innerText = 'Stop Simulation';
+                
+                let currentCpu = 20;
+                let currentRamPct = 45;
+
+                demoInterval = setInterval(() => {
+                    // Make numbers bounce around naturally like a real PC
+                    currentCpu += (Math.random() - 0.5) * 15;
+                    currentRamPct += (Math.random() - 0.5) * 4;
+
+                    // Keep percentages between 0 and 100
+                    currentCpu = Math.max(0, Math.min(100, currentCpu));
+                    currentRamPct = Math.max(0, Math.min(100, currentRamPct));
+
+                    const totalRam = 16.00;
+                    const usedRam = (totalRam * (currentRamPct / 100));
+
+                    updateUI(currentCpu, currentRamPct, totalRam, usedRam);
+                }, 500);
+            }
         });
     </script>
 </body>
