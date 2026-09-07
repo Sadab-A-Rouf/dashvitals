@@ -12,7 +12,7 @@ There are three main parts that talk to each other to make this project work:
 
 ## How to run it on your computer
 
-First, download all the files into a folder.
+First, download all the files into a folder. You will need to have Node.js and Python installed on your computer before you start.
 
 ### 1. Start the server
 Open your terminal, go inside the server folder, and run these commands to install the parts and start the bridge:
