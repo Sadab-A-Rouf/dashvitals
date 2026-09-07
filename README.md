@@ -14,9 +14,18 @@ There are three main parts that talk to each other to make this project work:
 
 First, download all the files into a folder. You will need to have Node.js and Python installed on your computer before you start.
 
-### 1. Start the server
+**### 1. Start the server**
 Open your terminal, go inside the server folder, and run these commands to install the parts and start the bridge:
-```bash
 cd server
 npm install
 node index.js
+**### 2. Start the Python tracker**
+Leave the server running and open a new, second terminal window. Go into the daemon folder:
+cd daemon
+Before the Python script can read your computer, you have to download two tools for it. Run this command to install them:
+
+pip install psutil "python-socketio[client]"
+
+After the tools download, start the tracker by typing:
+
+python main.py
